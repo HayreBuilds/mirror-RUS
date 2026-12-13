@@ -40,6 +40,8 @@ sv status sshd          # expect: run: sshd: (pid ...)
 After the next Termux restart the profile sets `SVDIR` and starts `runsvdir`
 by itself, so `sshd` is up whenever Termux starts.
 
+![sshd supervised by runit](images/termux-sshd.png)
+
 Plain `sshd` (no runit) also works if you only need a temporary server.
 
 Notes:
@@ -83,7 +85,41 @@ systemctl --user status tether-tunnel.service
 `Linger=yes` is already enabled for this user, so the service keeps running even
 when you are not logged in.
 
-## 4. Routing the whole PC (optional, needs root)
+## 4. Choosing the transport (USB vs hotspot vs Bluetooth)
+
+The tunnel is transport-agnostic: it only needs to reach `phone:8022`. The script
+probes every default gateway plus the usual Android tether addresses, so switching
+transport needs no edits.
+
+| Transport | Link speed | What it means in practice |
+|---|---|---|
+| Phone only, no tether | — | Fastest and simplest. The tunnel exists only to hide tethering from the PC; on the phone there is nothing to hide. |
+| **USB tether (RNDIS)** | 150–480 Mbps | Best for the PC. Measured `scp` phone→PC: **19 MB/s**. The internet speed is still whatever LTE gives you. |
+| **Wi-Fi hotspot** | 20–100 Mbps | Works with the same tunnel. Slightly higher latency than USB, and the phone's Wi-Fi chip shares the work. Good enough for everything except the largest transfers. |
+| **Bluetooth tethering (PAN)** | ~1–2 Mbps | Works with the tunnel, but it is a hardware limit — expect ~100–250 KB/s, i.e. 10–50× slower than USB. Fine for browsing/ssh, unusable for multi-GB files. No software trick changes this. |
+
+Because the LTE link here measured **0.2–2.2 MB/s**, any transport faster than
+~20 Mbps (USB, 5 GHz hotspot) is already invisible; the radio is the bottleneck.
+
+## 5. Control
+
+Installed as `~/bin/tetherctl` (source in `scripts/tetherctl`):
+
+```bash
+tetherctl start      # start + enable at login
+tetherctl stop       # stop now
+tetherctl restart    # restart
+tetherctl off        # stop and disable at login  <- "turn it off completely"
+tetherctl status     # gateway, service state, sshd reachability, egress IP
+tetherctl test       # just print the egress IP through the tunnel
+tetherctl logs       # follow the service log
+tetherctl host       # which phone address is in use
+```
+
+On the phone: `sv down sshd` (or simply close Termux) stops the server side.
+Switching back to normal tethering is just `tetherctl off`.
+
+## 6. Routing the whole PC (optional, needs root)
 
 The SOCKS proxy only covers applications that honour `ALL_PROXY` or can be told
 to use a proxy. For kernel-wide routing use `sshuttle`:
@@ -98,7 +134,7 @@ sudo sshuttle -r u0_a338@<usb-gateway>:8022 \
 Excluding `10.38.121.0/24` is important: it is the USB-tether subnet, and routing
 it through the tunnel would loop.
 
-## 5. Bulk downloads without touching the tether at all
+## 7. Bulk downloads without touching the tether at all
 
 Traffic downloaded by Termux is ordinary mobile data, not tethered traffic.
 So for multi-GB files the fastest and safest route is:

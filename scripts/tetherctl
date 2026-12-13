@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# tetherctl — start/stop/inspect the phone tunnel.
+#
+#   tetherctl start     start the SOCKS tunnel (and enable it at login)
+#   tetherctl stop      stop it now (keeps it enabled)
+#   tetherctl restart   restart it
+#   tetherctl off       stop it and disable it at login
+#   tetherctl status    health check
+#   tetherctl test      fetch the egress IP through the tunnel
+#   tetherctl logs      follow the service log
+#   tetherctl host      show which phone address the tunnel is using
+set -uo pipefail
+
+UNIT="tether-tunnel.service"
+SOCKS_PORT="${SOCKS_PORT:-8123}"
+
+case "${1:-status}" in
+start)
+	systemctl --user enable --now "$UNIT"
+	sleep 2
+	systemctl --user --no-pager status "$UNIT" | head -5
+	;;
+stop)
+	systemctl --user stop "$UNIT"
+	echo "tunnel stopped (still enabled at login; use 'tetherctl off' to disable)"
+	;;
+restart)
+	systemctl --user restart "$UNIT"
+	sleep 2
+	systemctl --user --no-pager status "$UNIT" | head -5
+	;;
+off)
+	systemctl --user disable --now "$UNIT"
+	echo "tunnel stopped and disabled at login"
+	;;
+status)
+	exec "${0%/*}/tether-status.sh"
+	;;
+test)
+	curl -s -m 15 --socks5-hostname "127.0.0.1:${SOCKS_PORT}" https://api.ipify.org && echo
+	;;
+logs)
+	exec journalctl --user -u "$UNIT" -f
+	;;
+host)
+	systemctl --user show "$UNIT" -p MainPID --value |
+		xargs -r -I{} sh -c 'ps -o args= -p {} 2>/dev/null' |
+		sed -n 's/.*@\([0-9.]*\)$/\1/p'
+	;;
+*)
+	echo "usage: tetherctl {start|stop|restart|off|status|test|logs|host}" >&2
+	exit 2
+	;;
+esac

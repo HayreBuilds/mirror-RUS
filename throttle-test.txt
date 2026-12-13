@@ -1,0 +1,6 @@
+url=https://proof.ovh.net/files/100Mb.dat sample=10MB rounds=3
+round      phone     direct     tunnel
+1          14         58        115   (KB/s)
+2         412         88        652   (KB/s)
+3         387        548          0   (KB/s)
+med       387         88        115   (median KB/s)

@@ -108,9 +108,10 @@ Ubuntu 24.04 PC over USB tether is in:
   scoped-storage and `termux-services` gotchas.
 * [`docs/RESULTS.md`](docs/RESULTS.md) — measured throughput and what the tunnel
   does and does not change.
-* [`scripts/`](scripts/) — `tether-tunnel.sh` (persistent SOCKS tunnel),
-  `tether-bench.sh` (direct vs tunnel benchmark), `phone-fetch.sh` (download on
-  the phone, copy to the PC over USB for free).
+* [`scripts/`](scripts/) — `tether-tunnel.sh` (persistent SOCKS tunnel over USB,
+  Wi-Fi hotspot or Bluetooth), `tetherctl` (start/stop/status), `tether-bench.sh`
+  (direct vs tunnel benchmark), `throttle-test.sh` (is tethering being shaped?),
+  `phone-fetch.sh` (download on the phone, copy to the PC over USB for free).
 
 
 ## Contributing

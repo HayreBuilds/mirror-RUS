@@ -45,6 +45,38 @@ User-Agents. That is the part that defeats tethering detection/caps — it does
 **not** defeat account-level fair-use throttling, and it cannot exceed the
 capacity of the cell you are camped on.
 
+## Third run: tether-shaping check (`throttle-test.txt`)
+
+Interleaved 10 MB samples on the same link — phone-native vs direct tether vs
+tunnel — so congestion drift hits all three:
+
+| round | phone | direct tether | tunnel |
+|---|---|---|---|
+| 1 | 14 KB/s | 58 KB/s | 115 KB/s |
+| 2 | 412 KB/s | 88 KB/s | 652 KB/s |
+| 3 | 387 KB/s | 548 KB/s | 0 KB/s |
+| median | 387 KB/s | 88 KB/s | 115 KB/s |
+
+All three collapse and recover together (round 1: even the phone itself managed
+14 KB/s; round 3: direct was the fastest path while the tunnel got nothing).
+There is **no repeatable ordering**, so there is no evidence of tether-specific
+shaping on this SIM/cell — the variance is the radio link.
+
+This is not proof that no cap exists: a cap can sit at a volume threshold that
+was not reached, or be applied to the whole plan (APN/account level), where no
+tunnel can help.
+
+## How to test an actual cap properly
+
+1. Find the plan's threshold and current usage (carrier app / USSD).
+2. Record a baseline: `ROUNDS=3 scripts/throttle-test.sh`.
+3. Consume the remaining allowance with `scripts/phone-fetch.sh` on large files.
+4. Re-run the same test after the threshold:
+   * phone **and** tunnel collapse, direct stays lower → plan-level throttle;
+     the tunnel cannot beat it.
+   * only direct collapses → tethering shaping; the tunnel does beat it.
+   * all three equal → nothing is being shaped on this cell.
+
 ## Practical conclusions
 
 * For browsing on the PC, the SOCKS tunnel (`127.0.0.1:8123`) is enough and
