@@ -113,9 +113,16 @@ Real levers, in order of impact:
    capped at ~1–2 Mbps by hardware.
 3. **Parallel connections** for plain HTTP(S) files (the LAN link is not the
    bottleneck; a single TCP flow on a lossy LTE link underfills it).
+   On the phone: `aria2c -x16 -s16 -k1M -d ~/dl -o file.zip <url>`.
+   On the PC through the tunnel:
+   `aria2c --all-proxy=socks5h://127.0.0.1:8123 -x16 -s16 -k1M -o file.zip <url>`.
+   Measured: a single curl got 868 KB in 45 s in one window; `aria2c -x16`
+   fetched the whole 10 MB in ~75 s in the next one.
 4. **Different source for the same file.** The Wazuh images are published on
    Wazuh's own servers and GitHub; any Telegram-only copy will be slower and is
-   more likely to be DPI-shaped.
+   more likely to be DPI-shaped. Telegram transfers are a single MTProto
+   connection, which is why YouTube (many parallel HTTPS flows, CDN-cached)
+   feels fine while a 3.9 GB Telegram file crawls.
 
 Things that do **not** create bandwidth: VPNs (add overhead), DNS tricks,
 changing TTL alone, "unlimited" apps, or this tunnel. A radio link at 0.5 MB/s
