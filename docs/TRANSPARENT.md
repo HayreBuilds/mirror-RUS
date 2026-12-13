@@ -20,6 +20,18 @@ tetherctl transparent boot            # optional: start at every boot
 tetherctl transparent off             # stop
 ```
 
+Verified on this machine: with the service up, `ss -tn` shows established
+connections from the PC's tether address being redirected into
+`127.0.0.1:12300` (sshuttle's interceptor), i.e. apps are covered without any
+per-app proxy. Single-stream throughput through it measured 638 KB/s; the same
+link measured anything from 0.05 to 2.2 MB/s depending on the minute.
+
+If you use this mode, stop the SOCKS service — running both is redundant:
+
+```bash
+tetherctl stop
+```
+
 ## Coverage — read this before expecting magic
 
 | Traffic | Covered? | Note |
