@@ -42,6 +42,15 @@ test)
 logs)
 	exec journalctl --user -u "$UNIT" -f
 	;;
+transparent)
+	case "${2:-status}" in
+	on)     sudo systemctl start tether-transparent && systemctl is-active tether-transparent ;;
+	off)    sudo systemctl stop tether-transparent && echo "system-wide routing stopped" ;;
+	boot)   sudo systemctl enable tether-transparent && echo "enabled at boot" ;;
+	status) systemctl is-active tether-transparent 2>/dev/null || echo "not installed" ;;
+	*) echo "usage: tetherctl transparent {on|off|boot|status}" >&2; exit 2 ;;
+	esac
+	;;
 host)
 	systemctl --user show "$UNIT" -p MainPID --value |
 		xargs -r -I{} sh -c 'ps -o args= -p {} 2>/dev/null' |

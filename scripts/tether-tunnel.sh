@@ -55,4 +55,6 @@ exec ssh -N \
 	-o ServerAliveInterval=15 \
 	-o ServerAliveCountMax=3 \
 	-o TCPKeepAlive=yes \
+	-o "Ciphers=aes128-gcm@openssh.com,chacha20-poly1305@openssh.com" \
+	-o Compression=no \
 	"${TERMUX_USER}@${host}"

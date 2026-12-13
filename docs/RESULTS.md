@@ -81,6 +81,35 @@ runs contradict each other, so neither proves shaping** — the cell simply
 collapses and recovers on a timescale of minutes. A meaningful test needs many
 samples spread over time, on a link that is otherwise healthy.
 
+## Why far endpoints crawl: packet loss, not "throttling"
+
+`scripts/latency-check.sh` separates DNS, TCP connect and TLS. From the phone:
+
+| endpoint | DNS | TCP connect | TLS |
+|---|---|---|---|
+| speed.cloudflare.com (local POP) | 3 ms | **60 ms** | 0.24 s |
+| www.youtube.com | fast | fast | fast |
+| telegram.org | 80 ms | 0.31 s | 0.57 s |
+| github.com | 3 ms | **1.3–3.3 s** | 3.9–10.9 s |
+| Telegram DC 149.154.175.53 | — | **2.3 s** | — |
+
+DNS is fine. The 1 s / 2 s / 3 s connect times are textbook TCP retransmit
+timeouts — **packet loss on the long-haul path**. A single TCP flow that loses
+packets stalls for an RTO before recovering, which is exactly why:
+
+* YouTube / Cloudflare-backed sites feel fast (local caches + many parallel flows),
+* Telegram files crawl (one MTProto flow to a European DC),
+* HTTP downloads with one stream crawl, but `aria2c -x16` is ~7× faster.
+
+The tunnel does not help here — SSH is itself a single TCP flow, so it inherits
+and can even amplify the loss (TCP-over-TCP). For far endpoints, plain tethering
+is often faster than the tunnel; for tethered-shaping, the tunnel is faster.
+They are different problems.
+
+Mitigations that actually work against loss: a VPN/proxy with better peering
+(a local Cloudflare/ISP POP instead of the raw long-haul path), parallel
+connections, or a source closer to you. Nothing on the device removes loss.
+
 ## How to test an actual cap properly
 
 1. Find the plan's threshold and current usage (carrier app / USSD).
