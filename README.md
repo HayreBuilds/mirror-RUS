@@ -106,6 +106,8 @@ Ubuntu 24.04 PC over USB tether is in:
 
 * [`docs/SETUP-UBUNTU.md`](docs/SETUP-UBUNTU.md) — step-by-step, including the
   scoped-storage and `termux-services` gotchas.
+* [`docs/CONTROL.md`](docs/CONTROL.md) — how it works, phone-side and PC-side
+  control, background behaviour, what actually affects speed.
 * [`docs/RESULTS.md`](docs/RESULTS.md) — measured throughput and what the tunnel
   does and does not change.
 * [`scripts/`](scripts/) — `tether-tunnel.sh` (persistent SOCKS tunnel over USB,

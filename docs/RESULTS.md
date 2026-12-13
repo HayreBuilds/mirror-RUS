@@ -66,6 +66,21 @@ This is not proof that no cap exists: a cap can sit at a volume threshold that
 was not reached, or be applied to the whole plan (APN/account level), where no
 tunnel can help.
 
+## Hotspot runs (`hotspot-test.txt`, `hotspot-test2.txt`)
+
+Same test over the phone's 5 GHz hotspot (`Kamal`, PC at `10.170.38.9`):
+
+| run | phone | direct hotspot | tunnel |
+|---|---|---|---|
+| run 1 (2 rounds, median) | 378 KB/s | 59 KB/s | 733 KB/s |
+| run 2 (4 rounds, median) | 38 KB/s | 182 KB/s | 67 KB/s |
+
+Run 1 looked like textbook tether shaping (12× in favour of the tunnel). Run 2
+reversed it, and in run 2 even the phone itself was down at 38 KB/s. **The two
+runs contradict each other, so neither proves shaping** — the cell simply
+collapses and recovers on a timescale of minutes. A meaningful test needs many
+samples spread over time, on a link that is otherwise healthy.
+
 ## How to test an actual cap properly
 
 1. Find the plan's threshold and current usage (carrier app / USSD).

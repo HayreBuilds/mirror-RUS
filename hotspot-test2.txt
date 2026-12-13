@@ -1,0 +1,8 @@
+phone at 10.170.38.9:8022
+url=https://proof.ovh.net/files/100Mb.dat sample=10MB rounds=4
+round      phone     direct     tunnel
+1          37        227         46   (KB/s)
+2          38        137         89   (KB/s)
+3         490         42          6   (KB/s)
+4          39        253        343   (KB/s)
+med        38        182         67   (median KB/s)

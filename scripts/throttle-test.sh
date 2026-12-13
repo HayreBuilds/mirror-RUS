@@ -20,8 +20,19 @@ TERMUX_USER="${TERMUX_USER:-u0_a338}"
 SSH_PORT="${SSH_PORT:-8022}"
 KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
 
-GW="$(ip route show default | awk '/dev enx/ {print $3; exit}')"
-[ -n "$GW" ] || { echo "no USB tether route" >&2; exit 1; }
+GW=""
+if [ -n "${TETHER_HOST:-}" ]; then
+	GW="$TETHER_HOST"
+else
+	for h in $( { ip route show default 2>/dev/null | awk '{print $3}'
+		printf '%s\n' 10.38.121.244 192.168.43.1 192.168.42.1 192.168.44.1; } | awk '!seen[$0]++'); do
+		if timeout 6 bash -c "cat </dev/null >/dev/tcp/$h/$SSH_PORT" 2>/dev/null; then
+			GW="$h"; break
+		fi
+	done
+fi
+[ -n "$GW" ] || { echo "phone not reachable on port $SSH_PORT (no USB/hotspot/BT tether?)" >&2; exit 1; }
+echo "phone at $GW:$SSH_PORT"
 SSH=(ssh -p "$SSH_PORT" -i "$KEY" -o BatchMode=yes -o StrictHostKeyChecking=accept-new
 	-o ConnectTimeout=10 -o LogLevel=ERROR "$TERMUX_USER@$GW")
 

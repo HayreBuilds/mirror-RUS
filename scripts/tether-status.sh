@@ -5,8 +5,20 @@ set -uo pipefail
 PORT="${SSH_PORT:-8022}"
 SOCKS_PORT="${SOCKS_PORT:-8123}"
 
-GW="$(ip route show default | awk '/dev enx/ {print $3; exit}')"
-printf 'usb gateway       : %s\n' "${GW:-NONE (phone not tethered?)}"
+find_phone() {
+	local h
+	if [ -n "${TETHER_HOST:-}" ]; then echo "$TETHER_HOST"; return 0; fi
+	for h in $( { ip route show default 2>/dev/null | awk '{print $3}'
+		printf '%s\n' 10.38.121.244 192.168.43.1 192.168.42.1 192.168.44.1; } | awk '!seen[$0]++'); do
+		if timeout 5 bash -c "cat </dev/null >/dev/tcp/$h/$PORT" 2>/dev/null; then
+			echo "$h"; return 0
+		fi
+	done
+	return 1
+}
+
+GW="$(find_phone)"
+printf 'phone address     : %s\n' "${GW:-NONE (no USB/hotspot/BT tether?)}"
 printf 'tunnel service    : %s\n' "$(systemctl --user is-active tether-tunnel.service 2>/dev/null)"
 printf 'tunnel restarts   : %s\n' "$(systemctl --user show tether-tunnel.service -p NRestarts --value 2>/dev/null)"
 
