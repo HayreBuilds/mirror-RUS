@@ -110,10 +110,15 @@ Ubuntu 24.04 PC over USB tether is in:
   control, background behaviour, what actually affects speed.
 * [`docs/RESULTS.md`](docs/RESULTS.md) — measured throughput and what the tunnel
   does and does not change.
+* [`docs/SIGNAL-APN.md`](docs/SIGNAL-APN.md) — reading RSRP/RSRQ/SINR, the
+  `*#0011#` service screen, moving the phone (the only lever that raised speed),
+  why band/cell locking is unavailable here, and the measured APN comparison.
 * [`scripts/`](scripts/) — `tether-tunnel.sh` (persistent SOCKS tunnel over USB,
   Wi-Fi hotspot or Bluetooth), `tetherctl` (start/stop/status), `tether-bench.sh`
   (direct vs tunnel benchmark), `throttle-test.sh` (is tethering being shaped?),
-  `phone-fetch.sh` (download on the phone, copy to the PC over USB for free).
+  `signal-check.sh` (RSRP/RSRQ/SINR/band over adb), `latency-check.sh`
+  (DNS/TCP/TLS breakdown), `phone-fetch.sh` (download on the phone, copy to the
+  PC over USB for free).
 
 
 ## Contributing

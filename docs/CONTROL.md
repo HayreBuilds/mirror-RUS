@@ -106,9 +106,11 @@ the default gateway and the usual Android tether addresses.
 
 Real levers, in order of impact:
 
-1. **Signal.** RSRP measured −100…−113 dBm, SINR 0–3 dB on band 3 — that is the
-   ceiling on everything. Moving to a window / higher floor / different cell
-   matters more than any software.
+1. **Signal.** RSRP measured −96…−102 dBm, SINR −4…+7 dB on band 3, with the
+   modem stuck on QPSK/16QAM — that is the ceiling on everything. Moving to a
+   window / higher floor / different cell matters more than any software.
+   Full procedure, thresholds and what is (not) possible for band locking:
+   [`SIGNAL-APN.md`](SIGNAL-APN.md). Measure with `scripts/signal-check.sh`.
 2. **Transport.** USB (measured 19 MB/s copy) or 5 GHz hotspot; Bluetooth PAN is
    capped at ~1–2 Mbps by hardware.
 3. **Parallel connections** for plain HTTP(S) files (the LAN link is not the
@@ -123,6 +125,10 @@ Real levers, in order of impact:
    more likely to be DPI-shaped. Telegram transfers are a single MTProto
    connection, which is why YouTube (many parallel HTTPS flows, CDN-cached)
    feels fine while a 3.9 GB Telegram file crawls.
+
+APNs: tested, no gain. `etc` and the carrier's `google` APN gave the same
+25 KB/s – 1 MB/s spread (different gateway IP, same radio). See
+[`SIGNAL-APN.md`](SIGNAL-APN.md).
 
 Things that do **not** create bandwidth: VPNs (add overhead), DNS tricks,
 changing TTL alone, "unlimited" apps, or this tunnel. A radio link at 0.5 MB/s

@@ -110,6 +110,31 @@ Mitigations that actually work against loss: a VPN/proxy with better peering
 (a local Cloudflare/ISP POP instead of the raw long-haul path), parallel
 connections, or a source closer to you. Nothing on the device removes loss.
 
+## The radio link: measured band, modulation and APN
+
+`scripts/signal-check.sh` over adb, plus the phone's own `*#0011#` screen:
+
+| item | value (Ethio telecom, data SIM) |
+|---|---|
+| band / bandwidth | band 3 (1800 MHz), 20 MHz, EARFCN 1301, PCI 471 |
+| RSRP / RSRQ / SINR | −96…−102 dBm / −10…−19 dB / **−4…+7 dB** |
+| DL modulation | QPSK…16QAM only (never 64QAM) |
+| carrier aggregation | not supported |
+| single-stream throughput | 0.03…1.08 MB/s |
+
+At QPSK a 20 MHz carrier can carry roughly 24 Mbit/s per layer before
+retransmissions, so the observed few Mbit/s is exactly what an interference-
+limited signal produces. This is why moving the phone is the only lever with a
+large effect, and why APN changes do not help: measured `etc` vs the
+carrier's `google` APN gave 1080/100/674 KB/s vs 26/194/1035 KB/s — the same
+spread inside each APN, with a different egress gateway (details and the
+screenshot of that APN's third-party HTTP proxy are in
+[`SIGNAL-APN.md`](SIGNAL-APN.md)).
+
+Also worth recording: `dumpsys telephony.registry` reported `mBands=[20]` while
+ServiceMode showed band 3 (EARFCN 1301 is band 3). On Samsung, trust `*#0011#`
+for the band.
+
 ## How to test an actual cap properly
 
 1. Find the plan's threshold and current usage (carrier app / USSD).
@@ -130,7 +155,9 @@ connections, or a source closer to you. Nothing on the device removes loss.
   ~19 MB/s. With 9 GB free on the phone, pull files in ~4 GB chunks.
 * Don't expect "GB in minutes": at the observed 0.5–2 MB/s, 14 GB is roughly
   2–8 hours. The only real lever is a better signal (window/higher floor) or a
-  less congested cell.
+  less congested cell — procedure and thresholds in
+  [`SIGNAL-APN.md`](SIGNAL-APN.md). APN changes were measured and made no
+  difference.
 
 ## Limits / caveats
 

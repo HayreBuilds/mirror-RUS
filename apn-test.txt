@@ -1,0 +1,19 @@
+APN A/B — single TCP stream, phone-native, 2026-12-13 22:5x EAT
+url=https://proof.ovh.net/files/10Mb.dat  (10485760 bytes), -m 30 cap
+data SIM: Ethio telecom 636-01, slot 2 (DDS)
+
+APN      run1      run2      run3      egress IP
+etc      1079978    99936    674137    196.189.127.126 / 196.189.144.224
+google     25666   194416   1035136    196.189.145.198
+
+(KB/s, single stream; a run that hit the 30 s cap shows fewer bytes and is
+therefore a lower bound on the true rate)
+
+Reading:
+  * both APNs carry normal internet traffic; both show the same 25 KB/s .. 1 MB/s
+    spread, so the APN is NOT the variable that limits throughput here.
+  * the egress IP does change, i.e. the two APNs land on different gateway pools.
+  * "google" is an HTTP-proxy APN: APN dns.google.com, proxy 167.235.57.221:80
+    (AS24940 Hetzner, Nuremberg DE), username Google, server api.google.com.
+    Plain HTTP goes through a third-party proxy; HTTPS is CONNECT-tunnelled.
+    Not a speed win, do not leave it selected.
