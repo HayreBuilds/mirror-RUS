@@ -1,0 +1,6 @@
+target: https://proof.ovh.net/files/100Mb.dat   budget/test: 20 MB   cap: 20s
+
+1 stream  direct tether       2188 KB/s  ( 41.7 MB in  20.0s)
+1 stream  via tunnel          2243 KB/s  ( 42.8 MB in  20.0s)
+4 streams direct tether       2267 KB/s  ( 19.1 MB in   8.8s)
+4 streams via tunnel             8 KB/s  (  0.0 MB in   1.1s)

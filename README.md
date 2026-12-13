@@ -97,6 +97,22 @@ That should route traffic through the VM and the tunnel.
 
 As long as you make sure all your traffic passes through the tunnel it 100 percent shows that all your internet is being used by Termux app not your hotspot app so you need no other spoofing of hops or anything because to your phone and carrier you are just using a bunch of data in termux, you do it right you will never be throttled.
 
+## Tested setup (Ubuntu + Android 16, 2026)
+
+The guide above still works, but a few details are out of date (python2 is not
+needed, Termux from the Play Store is fine, `sshuttle` needs no VM on Linux).
+The exact, verified procedure used on a Samsung A24 running Android 16 with an
+Ubuntu 24.04 PC over USB tether is in:
+
+* [`docs/SETUP-UBUNTU.md`](docs/SETUP-UBUNTU.md) — step-by-step, including the
+  scoped-storage and `termux-services` gotchas.
+* [`docs/RESULTS.md`](docs/RESULTS.md) — measured throughput and what the tunnel
+  does and does not change.
+* [`scripts/`](scripts/) — `tether-tunnel.sh` (persistent SOCKS tunnel),
+  `tether-bench.sh` (direct vs tunnel benchmark), `phone-fetch.sh` (download on
+  the phone, copy to the PC over USB for free).
+
+
 ## Contributing
 
 Anyone can feel free to contribute any working method or enhancement to this method. If anyone wants to help with the router stuff have at it. Just open up a pull request.

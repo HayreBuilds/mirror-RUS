@@ -1,0 +1,67 @@
+# Measured results
+
+Environment: Ubuntu 24.04 PC ← USB tether (RNDIS) → Samsung SM-A245F, Android 16,
+Termux (Play build `googleplay.2026.10.09`), Ethio telecom LTE as the active data SIM.
+Measured 2026-12-13, Addis Ababa.
+
+## Throughput
+
+Target: `https://proof.ovh.net/files/100Mb.dat`, 20 MB budget per test, 20 s cap.
+Raw logs: `bench-1.txt`, `bench-2.txt`.
+
+| Test | Run A | Run B (round 1) | Run B (round 2) |
+|---|---|---|---|
+| 1 stream, direct tether | 2188 KB/s | 1153 KB/s | 215 KB/s |
+| 1 stream, via SOCKS tunnel | 2243 KB/s | 568 KB/s | 1143 KB/s |
+| 4 streams, direct tether | 2267 KB/s | 754 KB/s | 780 KB/s |
+| 4 streams, via SOCKS tunnel | failed* | 1075 KB/s | 1140 KB/s |
+
+\* All four parallel SOCKS connections were refused within ~1 s. Immediately
+afterwards two parallel connections completed at 1.6 MB/s aggregate, so this was a
+transient link/sshd event, not a configuration limit.
+
+Earlier spot checks (same link) ranged from **0.2 to 2.2 MB/s**.
+USB copy phone → PC: **200 MB in 10.5 s ≈ 19 MB/s**.
+
+## What the numbers mean
+
+1. **The tunnel does not add bandwidth.** It is a single extra TCP hop to your own
+   phone; direct and tunnel throughput overlap within the link's noise.
+2. **Parallel connections do not reliably help here.** Two parallel streams
+   (1.6 MB/s aggregate) were slower than one stream (2.2 MB/s), which points at a
+   congested radio link rather than per-connection shaping.
+3. **The radio link is the ceiling.** Reported LTE state: band 3 (1800 MHz),
+   RSRP −100 … −113 dBm, RSRQ −8 … −14 dB, SINR ≈ 0–3 dB, carrier aggregation
+   off, NR unavailable. That is a weak, noisy cell — consistent with the swings.
+4. **The phone is not the bottleneck.** CPU ≈ 92 % idle, thermal status 0,
+   AP 44 °C, no thermal throttling. Internal storage is 92 % full (≈9 GB free),
+   which does limit staging large files on-device.
+
+## What the tunnel actually buys you
+
+The carrier sees one long-lived encrypted SSH flow originating from the phone's
+own UID, not NAT'ed tethered clients with decremented TTLs and desktop
+User-Agents. That is the part that defeats tethering detection/caps — it does
+**not** defeat account-level fair-use throttling, and it cannot exceed the
+capacity of the cell you are camped on.
+
+## Practical conclusions
+
+* For browsing on the PC, the SOCKS tunnel (`127.0.0.1:8123`) is enough and
+  needs no root.
+* For multi-GB downloads, use `scripts/phone-fetch.sh`: the bytes are ordinary
+  Termux data (not tether data) and the copy back to the PC is over USB at
+  ~19 MB/s. With 9 GB free on the phone, pull files in ~4 GB chunks.
+* Don't expect "GB in minutes": at the observed 0.5–2 MB/s, 14 GB is roughly
+  2–8 hours. The only real lever is a better signal (window/higher floor) or a
+  less congested cell.
+
+## Limits / caveats
+
+* This may violate the carrier's terms of service; tethering restrictions exist
+  for a reason and accounts can be throttled or suspended.
+* The original method targets Verizon-era (2017) detection. Modern carriers also
+  use DPI, DNS inspection, IP/ID fingerprints and plan-level quotas, so results
+  are carrier-specific.
+* Nothing here was tested against an actual cap being hit; no guarantee of
+  avoiding one.
