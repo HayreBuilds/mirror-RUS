@@ -68,6 +68,9 @@ tetherctl start | stop | restart | off | status | test | logs | host
 * `test` — print the egress IP through the proxy
 * `host` — which phone address is in use
 
+Full on/off sequences for both sides, plus how to confirm everything is really
+off: [`ON-OFF.md`](ON-OFF.md).
+
 Point an app at the proxy:
 
 ```bash

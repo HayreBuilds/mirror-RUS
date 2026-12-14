@@ -108,6 +108,8 @@ Ubuntu 24.04 PC over USB tether is in:
   scoped-storage and `termux-services` gotchas.
 * [`docs/CONTROL.md`](docs/CONTROL.md) — how it works, phone-side and PC-side
   control, background behaviour, what actually affects speed.
+* [`docs/ON-OFF.md`](docs/ON-OFF.md) — the exact commands to switch the phone
+  server and the PC tunnel on and off, and how to confirm everything is off.
 * [`docs/RESULTS.md`](docs/RESULTS.md) — measured throughput and what the tunnel
   does and does not change.
 * [`docs/SIGNAL-APN.md`](docs/SIGNAL-APN.md) — reading RSRP/RSRQ/SINR, the
